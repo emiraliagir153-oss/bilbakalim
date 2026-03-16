@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Süper Bil Bakalım</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+color:white;
+text-align:center;
+background:linear-gradient(270deg,#0f2027,#203a43,#2c5364);
+background-size:600% 600%;
+animation:bg 10s infinite alternate;
+}
+
+@keyframes bg{
+0%{background-position:0%}
+100%{background-position:100%}
+}
+
+#oyun{
+width:800px;
+margin:auto;
+margin-top:40px;
+background:rgba(0,0,0,0.5);
+padding:25px;
+border-radius:20px;
+}
+
+#soru{
+font-size:24px;
+margin:20px;
+}
+
+button{
+padding:12px 20px;
+margin:10px;
+border:none;
+border-radius:10px;
+font-size:18px;
+cursor:pointer;
+}
+
+.cevap{
+display:block;
+width:70%;
+margin:10px auto;
+}
+
+#jokerler button{
+background:#f39c12;
+}
+
+#karakter{
+font-size:60px;
+animation:jump 2s infinite;
+}
+
+@keyframes jump{
+0%{transform:translateY(0)}
+50%{transform:translateY(-10px)}
+100%{transform:translateY(0)}
+}
+
+.dogru{background:#2ecc71}
+.yanlis{background:#e74c3c}
+
+</style>
+</head>
+
+<body>
+
+<div id="karakter">🧑‍🏫</div>
+
+<div id="oyun">
+
+<h2>🎯 Bil Bakalım</h2>
+
+<div id="puan">Puan:0</div>
+<div id="sure">Süre:20</div>
+
+<div id="jokerler">
+
+<button onclick="elli()">50:50</button>
+<button onclick="seyirci()">Seyirciye Sor</button>
+<button onclick="pas()">Pas</button>
+
+</div>
+
+<div id="soru"></div>
+
+<div id="cevaplar"></div>
+
+<div id="seyirciSonuc"></div>
+
+</div>
+
+<script>
+
+let puan=0
+let index=0
+let sure=20
+let zaman
+
+let joker5050=true
+let jokerSeyirci=true
+let jokerPas=true
+
+/* SORU HAVUZU */
+
+let sorular=[
+
+{soru:"Türkiye'nin başkenti nedir?",c:["İstanbul","Ankara","İzmir","Bursa"],d:1},
+
+{soru:"Dünyanın en büyük ülkesi?",c:["ABD","Rusya","Çin","Kanada"],d:1},
+
+{soru:"En büyük okyanus?",c:["Atlantik","Pasifik","Hint","Arktik"],d:1},
+
+{soru:"Güneş nedir?",c:["Gezegen","Yıldız","Uydu","Asteroit"],d:1},
+
+{soru:"İnsan vücudunda kaç kemik vardır?",c:["206","150","300","180"],d:0}
+
+]
+
+/* 195 ülke sorusu ekle */
+
+let ulkeler=[
+"Türkiye","Fransa","Almanya","Brezilya","Japonya","Kanada","Mısır","İtalya"
+]
+
+let baskent=[
+"Ankara","Paris","Berlin","Brasilia","Tokyo","Ottawa","Kahire","Roma"
+]
+
+for(let i=0;i<ulkeler.length;i++){
+
+let secenek=[
+
+baskent[i],
+"New York",
+"Madrid",
+"Atina"
+
+]
+
+secenek.sort(()=>Math.random()-0.5)
+
+sorular.push({
+
+soru:ulkeler[i]+" başkenti nedir?",
+c:secenek,
+d:secenek.indexOf(baskent[i])
+
+})
+
+}
+
+/* soru göster */
+
+function soruGoster(){
+
+if(index>=sorular.length){
+
+document.getElementById("oyun").innerHTML="<h1>Oyun Bitti</h1><h2>Puan:"+puan+"</h2>"
+
+return
+
+}
+
+let s=sorular[index]
+
+document.getElementById("soru").innerText=s.soru
+
+let html=""
+
+s.c.forEach((c,i)=>{
+
+html+=`<button class="cevap" onclick="cevap(${i})">${c}</button>`
+
+})
+
+document.getElementById("cevaplar").innerHTML=html
+
+sure=20
+
+clearInterval(zaman)
+
+zaman=setInterval(()=>{
+
+sure--
+
+document.getElementById("sure").innerText="Süre:"+sure
+
+if(sure==0){
+
+index++
+soruGoster()
+
+}
+
+},1000)
+
+}
+
+/* cevap */
+
+function cevap(sec){
+
+clearInterval(zaman)
+
+let s=sorular[index]
+
+let btn=document.querySelectorAll(".cevap")
+
+if(sec==s.d){
+
+puan+=10
+
+btn[sec].classList.add("dogru")
+
+}else{
+
+puan-=5
+
+btn[sec].classList.add("yanlis")
+btn[s.d].classList.add("dogru")
+
+}
+
+document.getElementById("puan").innerText="Puan:"+puan
+
+index++
+
+setTimeout(soruGoster,1200)
+
+}
+
+/* 50 50 */
+
+function elli(){
+
+if(!joker5050)return
+
+joker5050=false
+
+let s=sorular[index]
+
+let btn=document.querySelectorAll(".cevap")
+
+let sil=2
+
+for(let i=0;i<btn.length;i++){
+
+if(i!=s.d && sil>0){
+
+btn[i].style.display="none"
+
+sil--
+
+}
+
+}
+
+}
+
+/* seyirci */
+
+function seyirci(){
+
+if(!jokerSeyirci)return
+
+jokerSeyirci=false
+
+let s=sorular[index]
+
+let yuzde=[10,20,30,40]
+
+yuzde[s.d]=Math.floor(Math.random()*40)+50
+
+document.getElementById("seyirciSonuc").innerText="Seyirci: "+yuzde
+
+}
+
+/* pas */
+
+function pas(){
+
+if(!jokerPas)return
+
+jokerPas=false
+
+index++
+
+soruGoster()
+
+}
+
+soruGoster()
+
+</script>
+
+</body>
+</html>
